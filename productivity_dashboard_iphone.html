@@ -1,0 +1,311 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); }
+  .phone { 
+    width: 360px; margin: 0 auto; 
+    background: #0a0a12; 
+    border-radius: 44px; 
+    padding: 52px 16px 40px;
+    min-height: 780px;
+    position: relative;
+    border: 6px solid #1a1a2e;
+  }
+  .notch {
+    position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+    width: 110px; height: 30px;
+    background: #000; border-radius: 20px;
+  }
+  .status-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0 8px 10px; font-size: 11px; color: #fff; font-weight: 500;
+  }
+  .date-header {
+    padding: 4px 8px 14px;
+    color: #fff;
+  }
+  .date-header .greeting { font-size: 13px; color: rgba(255,255,255,0.5); margin-bottom: 2px; }
+  .date-header .date { font-size: 22px; font-weight: 500; color: #fff; }
+
+  .section { margin-bottom: 14px; }
+  .section-label {
+    font-size: 11px; font-weight: 500; letter-spacing: 0.06em;
+    color: rgba(255,255,255,0.4); text-transform: uppercase;
+    padding: 0 4px; margin-bottom: 7px;
+  }
+  .card {
+    background: rgba(255,255,255,0.07);
+    border: 0.5px solid rgba(255,255,255,0.12);
+    border-radius: 20px;
+    padding: 14px 16px;
+  }
+  .card-row { display: flex; gap: 10px; }
+  .card-half { flex: 1; }
+
+  /* Health card */
+  .health-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .health-stat {
+    background: rgba(255,255,255,0.05);
+    border-radius: 12px; padding: 10px 10px 8px;
+  }
+  .health-stat .icon { font-size: 16px; margin-bottom: 4px; }
+  .health-stat .val { font-size: 18px; font-weight: 500; color: #fff; line-height: 1; }
+  .health-stat .lbl { font-size: 10px; color: rgba(255,255,255,0.45); margin-top: 2px; }
+  .steps-icon { color: #4ade80; }
+  .water-icon { color: #60a5fa; }
+  .sleep-icon { color: #a78bfa; }
+  .cal-icon { color: #fb923c; }
+
+  /* Ring progress */
+  .rings-wrap { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .ring-svg { width: 56px; height: 56px; flex-shrink: 0; }
+  .ring-legend { flex: 1; }
+  .ring-row { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+  .ring-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .ring-text { font-size: 12px; color: rgba(255,255,255,0.7); }
+  .ring-text span { color: #fff; font-weight: 500; }
+
+  /* To-do */
+  .todo-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 0;
+    border-bottom: 0.5px solid rgba(255,255,255,0.07);
+    cursor: pointer;
+  }
+  .todo-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .todo-item:first-child { padding-top: 0; }
+  .todo-check {
+    width: 20px; height: 20px; border-radius: 50%;
+    border: 1.5px solid rgba(255,255,255,0.25);
+    flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .todo-check.done { background: #4ade80; border-color: #4ade80; }
+  .todo-check.done::after { content: '✓'; color: #000; font-size: 11px; font-weight: 700; }
+  .todo-label { font-size: 13px; color: rgba(255,255,255,0.85); flex: 1; }
+  .todo-label.done { text-decoration: line-through; color: rgba(255,255,255,0.3); }
+  .todo-tag {
+    font-size: 10px; padding: 2px 7px; border-radius: 20px; font-weight: 500;
+  }
+  .tag-work { background: rgba(96,165,250,0.18); color: #93c5fd; }
+  .tag-health { background: rgba(74,222,128,0.18); color: #86efac; }
+  .tag-personal { background: rgba(167,139,250,0.18); color: #c4b5fd; }
+
+  /* 75 Hard */
+  .challenge-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .challenge-day { font-size: 26px; font-weight: 500; color: #fb923c; line-height: 1; }
+  .challenge-sub { font-size: 10px; color: rgba(255,255,255,0.4); margin-top: 1px; }
+  .progress-bar-wrap { background: rgba(255,255,255,0.1); border-radius: 4px; height: 4px; margin-bottom: 10px; }
+  .progress-bar-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, #fb923c, #f472b6); }
+  .checklist { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .check-item {
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,0.05); border-radius: 10px; padding: 7px 8px;
+    cursor: pointer;
+  }
+  .check-dot {
+    width: 14px; height: 14px; border-radius: 50%;
+    border: 1.5px solid rgba(255,255,255,0.2); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+  }
+  .check-dot.done { background: #fb923c; border-color: #fb923c; }
+  .check-dot.done::after { content: '✓'; color: #fff; font-size: 8px; font-weight: 700; }
+  .check-label { font-size: 11px; color: rgba(255,255,255,0.7); }
+  .check-label.done { color: rgba(255,255,255,0.35); text-decoration: line-through; }
+
+  /* Book */
+  .book-card { display: flex; gap: 12px; align-items: flex-start; }
+  .book-cover {
+    width: 52px; height: 72px; border-radius: 6px; flex-shrink: 0;
+    background: linear-gradient(135deg, #7c3aed, #4f46e5);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; overflow: hidden; position: relative;
+  }
+  .book-spine { position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: rgba(0,0,0,0.3); border-radius: 3px 0 0 3px; }
+  .book-info { flex: 1; }
+  .book-title { font-size: 14px; font-weight: 500; color: #fff; margin-bottom: 2px; }
+  .book-author { font-size: 11px; color: rgba(255,255,255,0.4); margin-bottom: 8px; }
+  .book-progress { }
+  .book-bar-wrap { background: rgba(255,255,255,0.1); border-radius: 4px; height: 3px; margin-bottom: 4px; }
+  .book-bar-fill { height: 100%; border-radius: 4px; background: #a78bfa; width: 38%; }
+  .book-pct { font-size: 10px; color: rgba(255,255,255,0.4); }
+  .book-pct span { color: #c4b5fd; font-weight: 500; }
+
+  .add-todo {
+    display: flex; align-items: center; gap: 6px;
+    padding: 8px 0 0;
+    color: rgba(255,255,255,0.3); font-size: 12px; cursor: pointer;
+  }
+  .add-todo:hover { color: rgba(255,255,255,0.6); }
+</style>
+
+<h2 class="sr-only">Personal productivity dashboard: to-do list, health stats, 75 Hard challenge tracker, and current book</h2>
+
+<div class="phone">
+  <div class="notch"></div>
+  <div class="status-bar">
+    <span>9:41</span>
+    <span style="display:flex;gap:4px;align-items:center">
+      <i class="ti ti-wifi" style="font-size:13px" aria-hidden="true"></i>
+      <i class="ti ti-battery-2" style="font-size:13px" aria-hidden="true"></i>
+    </span>
+  </div>
+
+  <div class="date-header">
+    <div class="greeting">Good morning</div>
+    <div class="date">Tuesday, Jun 30</div>
+  </div>
+
+  <!-- Health -->
+  <div class="section">
+    <div class="section-label">Health</div>
+    <div class="card">
+      <div class="rings-wrap">
+        <svg class="ring-svg" viewBox="0 0 56 56">
+          <circle cx="28" cy="28" r="24" fill="none" stroke="rgba(74,222,128,0.15)" stroke-width="5"/>
+          <circle cx="28" cy="28" r="24" fill="none" stroke="#4ade80" stroke-width="5" stroke-dasharray="108 42" stroke-dashoffset="37" stroke-linecap="round"/>
+          <circle cx="28" cy="28" r="17" fill="none" stroke="rgba(96,165,250,0.15)" stroke-width="5"/>
+          <circle cx="28" cy="28" r="17" fill="none" stroke="#60a5fa" stroke-width="5" stroke-dasharray="74 33" stroke-dashoffset="26" stroke-linecap="round"/>
+          <circle cx="28" cy="28" r="10" fill="none" stroke="rgba(251,146,60,0.15)" stroke-width="5"/>
+          <circle cx="28" cy="28" r="10" fill="none" stroke="#fb923c" stroke-width="5" stroke-dasharray="44 19" stroke-dashoffset="15" stroke-linecap="round"/>
+        </svg>
+        <div class="ring-legend">
+          <div class="ring-row"><div class="ring-dot" style="background:#4ade80"></div><div class="ring-text"><span>7,240</span> steps</div></div>
+          <div class="ring-row"><div class="ring-dot" style="background:#60a5fa"></div><div class="ring-text"><span>1.8L</span> / 2.5L water</div></div>
+          <div class="ring-row"><div class="ring-dot" style="background:#fb923c"></div><div class="ring-text"><span>340</span> kcal burned</div></div>
+        </div>
+      </div>
+      <div class="health-grid">
+        <div class="health-stat">
+          <div class="icon steps-icon"><i class="ti ti-moon-stars" aria-hidden="true"></i></div>
+          <div class="val">7h 12m</div>
+          <div class="lbl">Sleep</div>
+        </div>
+        <div class="health-stat">
+          <div class="icon" style="color:#f472b6"><i class="ti ti-heart-rate-monitor" aria-hidden="true"></i></div>
+          <div class="val">62 bpm</div>
+          <div class="lbl">Resting HR</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- To-dos -->
+  <div class="section">
+    <div class="section-label">Today's tasks</div>
+    <div class="card">
+      <div class="todo-item" onclick="toggleTodo(this)">
+        <div class="todo-check done"></div>
+        <div class="todo-label done">Morning workout</div>
+        <span class="todo-tag tag-health">health</span>
+      </div>
+      <div class="todo-item" onclick="toggleTodo(this)">
+        <div class="todo-check done"></div>
+        <div class="todo-label done">Read 30 minutes</div>
+        <span class="todo-tag tag-personal">personal</span>
+      </div>
+      <div class="todo-item" onclick="toggleTodo(this)">
+        <div class="todo-check"></div>
+        <div class="todo-label">Review Q3 report draft</div>
+        <span class="todo-tag tag-work">work</span>
+      </div>
+      <div class="todo-item" onclick="toggleTodo(this)">
+        <div class="todo-check"></div>
+        <div class="todo-label">Drink 2.5L water</div>
+        <span class="todo-tag tag-health">health</span>
+      </div>
+      <div class="todo-item" onclick="toggleTodo(this)">
+        <div class="todo-check"></div>
+        <div class="todo-label">Evening walk (outdoor)</div>
+        <span class="todo-tag tag-health">health</span>
+      </div>
+      <div class="add-todo" onclick="sendPrompt('Add a new task to my to-do list')">
+        <i class="ti ti-plus" style="font-size:14px" aria-hidden="true"></i> Add task ↗
+      </div>
+    </div>
+  </div>
+
+  <!-- 75 Hard -->
+  <div class="section">
+    <div class="section-label">75 Hard</div>
+    <div class="card">
+      <div class="challenge-header">
+        <div>
+          <div class="challenge-day">Day 23</div>
+          <div class="challenge-sub">of 75 — keep going!</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:13px;font-weight:500;color:#fb923c">31%</div>
+          <div style="font-size:10px;color:rgba(255,255,255,0.4)">complete</div>
+        </div>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:31%"></div></div>
+      <div class="checklist">
+        <div class="check-item" onclick="toggle75(this)">
+          <div class="check-dot done"></div>
+          <div class="check-label done">Workout 1</div>
+        </div>
+        <div class="check-item" onclick="toggle75(this)">
+          <div class="check-dot"></div>
+          <div class="check-label">Workout 2</div>
+        </div>
+        <div class="check-item" onclick="toggle75(this)">
+          <div class="check-dot done"></div>
+          <div class="check-label done">Diet on plan</div>
+        </div>
+        <div class="check-item" onclick="toggle75(this)">
+          <div class="check-dot done"></div>
+          <div class="check-label done">Read 10 pages</div>
+        </div>
+        <div class="check-item" onclick="toggle75(this)">
+          <div class="check-dot done"></div>
+          <div class="check-label done">1 gallon water</div>
+        </div>
+        <div class="check-item" onclick="toggle75(this)">
+          <div class="check-dot"></div>
+          <div class="check-label">Progress photo</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Book -->
+  <div class="section">
+    <div class="section-label">Currently reading</div>
+    <div class="card">
+      <div class="book-card">
+        <div class="book-cover">
+          <div class="book-spine"></div>
+          📗
+        </div>
+        <div class="book-info">
+          <div class="book-title">Atomic Habits</div>
+          <div class="book-author">James Clear</div>
+          <div class="book-progress">
+            <div class="book-bar-wrap"><div class="book-bar-fill"></div></div>
+            <div class="book-pct"><span>38%</span> · ch. 12 of 20 · ~3h left</div>
+          </div>
+        </div>
+      </div>
+      <div class="add-todo" style="margin-top:6px" onclick="sendPrompt('Update my current book or log reading progress')">
+        <i class="ti ti-pencil" style="font-size:13px" aria-hidden="true"></i> Update progress ↗
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function toggleTodo(el) {
+  const check = el.querySelector('.todo-check');
+  const label = el.querySelector('.todo-label');
+  check.classList.toggle('done');
+  label.classList.toggle('done');
+}
+function toggle75(el) {
+  const dot = el.querySelector('.check-dot');
+  const label = el.querySelector('.check-label');
+  dot.classList.toggle('done');
+  label.classList.toggle('done');
+}
+</script>
